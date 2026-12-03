@@ -707,6 +707,27 @@ button:active{transform:translateY(1px) scale(.985)}
 </style>
 </head>
  <body data-template-id="__page-root" style="background: rgb(251, 249, 253);">
+
+<script id="mahla-preview-ephemeral-storage">
+/* Preview-only storage: all browser storage is kept in memory and disappears on reload. */
+(()=>{
+  const memory = new Map();
+  const temporaryStorage = {
+    get length(){ return memory.size; },
+    key(index){ return Array.from(memory.keys())[index] ?? null; },
+    getItem(key){ key=String(key); return memory.has(key) ? memory.get(key) : null; },
+    setItem(key,value){ memory.set(String(key),String(value)); },
+    removeItem(key){ memory.delete(String(key)); },
+    clear(){ memory.clear(); }
+  };
+  try {
+    Object.defineProperty(window,'localStorage',{configurable:true,value:temporaryStorage});
+  } catch (error) {
+    console.warn('Preview storage isolation could not be installed.',error);
+  }
+})();
+</script>
+
   
 <style id="mahla-client-activation-gate-v22">
   .mahla-gate{position:fixed;inset:0;z-index:1000001;display:grid;place-items:center;overflow-y:auto;padding:28px 18px;direction:rtl;

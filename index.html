@@ -2,12 +2,41 @@
 .review-form input:not([type=checkbox]):focus,.review-form textarea:focus{border-color:#a085c9!important;outline:2px solid #a085c9!important;outline-offset:1px;box-shadow:0 0 0 3px #a085c926!important}
 .review-form textarea{height:118px;min-height:118px;max-height:55vh;resize:vertical;overflow:auto;touch-action:pan-y}.review-form button{border:0;border-radius:13px;padding:12px;background:linear-gradient(135deg,var(--l),var(--d));color:white;font:inherit}.reviews{display:grid;gap:12px;margin-top:18px}.footer{text-align:center;color:var(--m);font-size:10px;padding:12px 0 25px}.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px auto 0}.action-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;padding:10px 18px;font:inherit;font-size:13px;font-weight:700;border:1px solid #e4d9ef;box-shadow:0 6px 18px #60477b12}.action-primary{background:linear-gradient(135deg,var(--l),var(--d));color:#fff}.action-secondary{background:#fff;color:var(--d)}.social-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.social-link{display:flex;min-height:54px;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:14px;padding:10px 8px;background:#fff;border:1px solid #e6ddef;color:#70538f;font-size:12px;font-weight:700;box-shadow:0 6px 18px #60477b0d}.social-link:focus,.action-link:focus{outline:3px solid #fccc09;outline-offset:2px}.notice{font-size:12px;color:var(--m);background:#f8f4fc;border-radius:12px;padding:12px;margin-top:12px}@media(max-width:520px){.panel{padding:18px}.hero h1{font-size:36px}}
 .logo{overflow:hidden;padding:0;background:#a085c9}.logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;}
+
+
+/* Portrait tablet mockup with a real interactive app viewport */
+.mahla-device{position:relative;width:min(100%,680px);margin:22px auto 8px;aspect-ratio:1086/1448;isolation:isolate}
+.mahla-device-screen{position:absolute;z-index:1;left:15.2%;top:9.65%;width:67.3%;height:77.8%;overflow:hidden;border-radius:4.2%;background:#fbf9fd}
+.mahla-device-screen iframe{display:block;width:100%;height:100%;border:0;background:#fbf9fd}
+.mahla-device-frame{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.mahla-preview-start{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(9px,1.8vw,18px);padding:12px;background:radial-gradient(circle at center,#fff 0%,#f6effc 72%);transition:opacity .25s ease,visibility .25s ease}
+.mahla-preview-start.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.mahla-preview-tag{padding:7px 13px;border:1px solid #fccc09;border-radius:999px;background:#fff;color:#70538f;font-size:clamp(9px,1.15vw,13px);font-weight:700;box-shadow:0 5px 15px #60477b12;text-align:center}
+.mahla-preview-launch{display:flex;align-items:center;justify-content:center;gap:10px;max-width:95%;padding:10px 15px;border:1px solid #e4d5f1;border-radius:17px;background:#fff;color:#70538f;font:inherit;font-size:clamp(11px,1.45vw,16px);font-weight:800;box-shadow:0 12px 28px #60477b20;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.mahla-preview-launch:hover{transform:translateY(-3px);box-shadow:0 16px 32px #60477b2b}
+.mahla-preview-launch:focus-visible{outline:3px solid #fccc09;outline-offset:4px}
+.mahla-preview-launch img{width:clamp(35px,5vw,54px);height:clamp(35px,5vw,54px);object-fit:contain;border-radius:11px}
+.mahla-preview-hint{display:flex;align-items:center;justify-content:center;gap:7px;color:#8065ad;font-size:clamp(8px,1.05vw,12px);font-weight:600;text-align:center;line-height:1.7}
+.mahla-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:#eadcf7;color:#8d5bb5;font-size:23px;line-height:1;animation:mahla-nudge 1.25s ease-in-out infinite alternate}
+.mahla-arrow:last-child{animation-delay:.3s}
+@keyframes mahla-nudge{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+@media(max-width:520px){.mahla-device{width:min(100%,520px)}.mahla-preview-start{gap:8px;padding:7px}.mahla-preview-tag{padding:5px 8px}.mahla-preview-launch{gap:7px;padding:7px 10px}.mahla-preview-hint{gap:4px;font-size:8px}.mahla-arrow{flex-basis:19px;width:19px;height:19px;font-size:19px}}
 </style></head><body><header class="hero wrap"><div class="logo" role="img" aria-label="أيقونة تطبيق مهلة"><img src="https://dmmcy0pwk6bqi.cloudfront.net/e177119969cb2c8f0b3b179279b949542809c19f" alt="أيقونة تطبيق مهلة"></div><h1>مهلة</h1><p>تطبيق من حبر ونحلة .. نظام لإدارة حياة المرأة العربية المسلمة</p><nav class="hero-actions" aria-label="روابط مهلة"><a class="action-link action-secondary" href="#preview-mahla">اكتشفي مهلة</a><a class="action-link action-primary" href="#buy-mahla">اشتري مهلة</a></nav></header><main class="wrap"><section class="panel download" id="download-mahla"><h2>تحميل تطبيق مهلة</h2><p>نسخة أندرويد الرسمية — V25</p><button type="button" onclick="window.location.href='/MAHLA-CLIENT-V25.apk'">تحميل تطبيق أندرويد</button><small>يتطلب استخدام التطبيق شراءً وتفعيلًا صالحًا.</small></section><section class="panel" id="preview-mahla" style="padding:clamp(14px,3vw,28px);overflow:hidden;text-align:center">
 <h2>اتفرجي على مهلة من جوّه 💜</h2><p class="lead">اتنقلي بين أقسام التطبيق واكتشفي مساحات التخطيط بنفسك.</p>
-<div class="mahla-tablet" style="width:100%;max-width:1100px;margin:18px auto 8px;padding:clamp(9px,1.5vw,16px);border-radius:30px;background:linear-gradient(145deg,#4c4058,#211b2a);box-shadow:0 20px 45px #49345d35,inset 0 2px 3px #ffffff55">
-<div style="position:relative;overflow:hidden;border-radius:19px;background:#f8f5fb;aspect-ratio:16/10;min-height:280px">
-<iframe src="/preview.html" title="استكشاف تطبيق مهلة" loading="lazy" style="display:block;width:100%;height:100%;min-height:280px;border:0;background:#f8f5fb" allow="fullscreen"></iframe>
-</div><div style="width:48px;height:5px;border-radius:8px;background:#b9a9c9;margin:9px auto 0;opacity:.8"></div></div>
+<div class="mahla-device" aria-label="تابلت عرض تطبيق مهلة">
+  <div class="mahla-device-screen">
+    <iframe id="mahla-preview-frame" src="/preview.html" title="معاينة تفاعلية لتطبيق مهلة" loading="lazy" allow="fullscreen"></iframe>
+    <div class="mahla-preview-start" id="mahla-preview-start">
+      <span class="mahla-preview-tag">معاينة العميلة · تجربة تفاعلية</span>
+      <button class="mahla-preview-launch" id="mahla-preview-launch" type="button" aria-label="ابدئي استكشاف تطبيق مهلة">
+        <img src="https://dmmcy0pwk6bqi.cloudfront.net/e177119969cb2c8f0b3b179279b949542809c19f" alt="أيقونة تطبيق مهلة للعميلة">
+        <span>ابدئي الاستكشاف</span>
+      </button>
+      <div class="mahla-preview-hint" aria-hidden="true"><span class="mahla-arrow">‹</span><span>اضغطي على الأيقونة ثم تنقّلي داخل التطبيق</span><span class="mahla-arrow">›</span></div>
+    </div>
+  </div>
+  <img class="mahla-device-frame" src="/tablet-frame.png" alt="إطار تابلت لعرض تطبيق مهلة" loading="lazy">
+</div>
 <p style="font-size:11px;color:#83798b;margin:8px 0 0">المعاينة للاستكشاف فقط؛ لا تحفظ بيانات ولا تتصل بحسابك أو بقاعدة بيانات التطبيق.</p>
 </section><section class="panel" id="about-mahla"><h2>🔒 التحميل من المصدر الرسمي والموثوق</h2><p>تطبيق مهلة متاح للتحميل من خلال صفحة التحميل الرسمية التابعة لعلامة <strong>حبر ونحلة</strong>.</p><p>نحرص على توفير النسخة الأصلية من التطبيق، وتوضيح رقم الإصدار، وعدم توزيع نسخ معدّلة أو مجهولة المصدر.</p><h3>لماذا قد يظهر تحذير عند التحميل؟</h3><p>قد يعرض متصفح Chrome رسالة تحذير عند تنزيل ملفات APK من خارج متجر Google Play. هذه رسالة تنبيه عامة، ولا تعني بالضرورة أن الملف ضار.</p><p><strong>للاطمئنان قبل التثبيت:</strong></p><ul><li>تأكدي أن التحميل يتم من صفحة حبر ونحلة الرسمية.</li><li>تأكدي أن اسم الملف هو <code>MAHLA-CLIENT-V25.apk</code>.</li><li>لا تثبّتي أي نسخة تم إرسالها من روابط أو مصادر غير معروفة.</li></ul><p>💜 <strong>ثقتك وأمان تجربتك مع مهلة يهمّونا.</strong></p><p>من الفوضى إلى السكينة 🌷</p></section><section class="panel" id="buy-mahla"><h2>💜 عايزة تشتري مهلة؟</h2><p class="lead">اختاري المنصة اللي تحبي تتواصلي معانا من خلالها، وابعتيلنا رسالة بطلب شراء تطبيق مهلة.</p><div class="social-grid"><a class="social-link" href="https://www.facebook.com/share/1CsxAniAUb/" target="_blank" rel="noopener noreferrer" aria-label="التواصل عبر صفحة فيسبوك">رسائل فيسبوك</a><a class="social-link" href="https://ig.me/m/7iber.w.na7la" target="_blank" rel="noopener noreferrer" aria-label="إرسال رسالة على إنستجرام">رسائل إنستجرام</a><a class="social-link" href="https://www.tiktok.com/@7iber.w.na7la" target="_blank" rel="noopener noreferrer" aria-label="فتح حساب تيك توك">حساب تيك توك</a></div><p class="notice">بعد تأكيد الشراء، يتم استكمال خطوات الحصول على النسخة وكود التفعيل. رسائل تيك توك متاحة حسب إعدادات الحساب.</p></section><section class="panel"><h2>حكايات مهلة</h2><p class="lead">شاركينا تجربتكِ، واقرئي تجارب العميلات.</p><form class="review-form" id="mahla-review-form"><label>بريدكِ المستخدم في تفعيل مهلة<input id="review-email" type="email" autocomplete="email" required placeholder="name@example.com" style="direction:ltr;text-align:left"></label>
 <label>اسم العرض (اختياري عند النشر)<input id="review-name" type="text" maxlength="60" placeholder="اسمكِ أو اسم مستعار" required></label>
@@ -89,4 +118,18 @@
    console.error('Review submission failed:',error);status.style.color='#a33';status.textContent=error.message||'حصلت مشكلة أثناء الإرسال. حاولي مرة تانية.';  
   }finally{button.disabled=false;button.textContent='إرسال تجربتي';}  
  });  
-})();</script></body></html>
+})();</script>
+
+<script>
+(function(){
+  const start=document.getElementById('mahla-preview-start');
+  const launch=document.getElementById('mahla-preview-launch');
+  const frame=document.getElementById('mahla-preview-frame');
+  if(!start||!launch||!frame) return;
+  launch.addEventListener('click',function(){
+    start.classList.add('is-hidden');
+    frame.focus();
+  });
+})();
+</script>
+</body></html>
