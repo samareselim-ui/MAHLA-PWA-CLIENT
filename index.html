@@ -5,7 +5,7 @@
 
 
 /* Wider tablet preview with the app fitted naturally to the screen */
-#preview-mahla{position:relative;width:min(calc(100vw - 12px),980px);max-width:none;left:50%;transform:translateX(-50%)}
+#preview-mahla{position:relative;width:100%;max-width:980px;margin:0 auto;left:auto;right:auto;transform:none;box-sizing:border-box}
 .mahla-device{position:relative;width:min(100%,940px);margin:22px auto 8px;aspect-ratio:16/10;transform:none;isolation:isolate}
 .mahla-device-screen{position:absolute;z-index:1;left:2.8%;top:3.5%;width:94.4%;height:93%;overflow:hidden;border:clamp(7px,1.15vw,12px) solid #49334f;border-radius:3.8%;background:#fbf9fd;box-shadow:0 0 0 2px #c99cda,0 14px 30px #60477b24,inset 0 0 0 1px #ffffff80}
 .mahla-device-screen iframe{display:block;width:100%;height:100%;max-width:none;transform:none;transform-origin:top left;border:0;background:#fbf9fd}
@@ -21,7 +21,7 @@
 .mahla-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:#eadcf7;color:#8d5bb5;font-size:23px;line-height:1;animation:mahla-nudge 1.25s ease-in-out infinite alternate}
 .mahla-arrow:last-child{animation-delay:.3s}
 @keyframes mahla-nudge{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
-@media(max-width:520px){#preview-mahla{width:calc(100vw - 4px);padding:4px!important}.mahla-device{width:100%;max-width:none;aspect-ratio:4/3;transform:none}.mahla-device-screen iframe{width:100%;height:100%;max-width:none}.mahla-preview-start{gap:8px;padding:7px}.mahla-preview-launch{gap:7px;padding:7px 10px}}
+@media(max-width:520px){#preview-mahla{width:100%;max-width:100%;margin:0 auto;left:auto;right:auto;transform:none;box-sizing:border-box}.mahla-device{width:100%;max-width:none;aspect-ratio:16/10;margin-inline:auto;transform:none}.mahla-device-screen iframe{display:block;width:100%;height:100%;max-width:none}.mahla-preview-start{gap:8px;padding:7px}.mahla-preview-launch{gap:7px;padding:7px 10px}}
 </style></head><body><header class="hero wrap"><div class="logo" role="img" aria-label="أيقونة تطبيق مهلة"><img src="https://dmmcy0pwk6bqi.cloudfront.net/e177119969cb2c8f0b3b179279b949542809c19f" alt="أيقونة تطبيق مهلة"></div><h1>مهلة</h1><p>تطبيق من حبر ونحلة .. نظام لإدارة حياة المرأة العربية المسلمة</p><nav class="hero-actions" aria-label="روابط مهلة"><a class="action-link action-secondary" href="#preview-mahla">اكتشفي مهلة</a><a class="action-link action-primary" href="#buy-mahla">اشتري مهلة</a></nav></header><main class="wrap"><section class="panel download" id="download-mahla"><h2>تحميل تطبيق مهلة</h2><p>نسخة أندرويد الرسمية — V25</p><button type="button" onclick="window.location.href='/MAHLA-CLIENT-V25.apk'">تحميل تطبيق أندرويد</button><small>يتطلب استخدام التطبيق شراءً وتفعيلًا صالحًا.</small></section><section class="panel" id="preview-mahla" style="padding:clamp(14px,3vw,28px);overflow:hidden;text-align:center">
 <h2>اتفرجي على مهلة من جوّه 💜</h2><p class="lead">اتنقلي بين أقسام التطبيق واكتشفي مساحات التخطيط بنفسك.</p>
 <div class="mahla-device" aria-label="تابلت عرض تطبيق مهلة">
@@ -125,9 +125,13 @@
   const launch=document.getElementById('mahla-preview-launch');
   const frame=document.getElementById('mahla-preview-frame');
   if(!start||!launch||!frame) return;
-  launch.addEventListener('click',function(){
+  function revealPreview(){
     start.classList.add('is-hidden');
     frame.focus();
+  }
+  launch.addEventListener('click',revealPreview);
+  document.querySelectorAll('a[href="#preview-mahla"]').forEach(function(link){
+    link.addEventListener('click',revealPreview);
   });
 })();
 </script>
