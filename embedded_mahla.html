@@ -1596,7 +1596,7 @@ button:active{transform:translateY(1px) scale(.985)}
     let removeImage=e.target.closest('[data-remove-image]');if(removeImage){removeVisionImage(removeImage.dataset.removeImage);return}
     if(e.target.closest('#enable-azkar-reminders')){enableAzkarReminders();return}
     let azkarDone=e.target.closest('[data-azkar-group-done]');if(azkarDone){const next=azkarDone.dataset.azkarGroupDone==='morning'?'evening':azkarDone.dataset.azkarGroupDone==='evening'?'sleep':null;const target=next?document.querySelector(`[data-azkar-group=\"${next}\"]`):null;if(target)target.scrollIntoView({behavior:'smooth',block:'start'});else if(next)render();return}
-    if(e.target.closest('#dismiss-update-banner')){localStorage.setItem('mahla-update-banner-dismissed-v1','1');$('#mahla-update-banner')?.remove();return}
+    if(e.target.closest('#dismiss-update-banner')){localStorage.setItem('mahla-update-banner-dismissed-v1',document.getElementById('mahla-update-status')?.textContent||'1');$('#mahla-update-banner')?.remove();return}
     let flash=e.target.closest('[data-new-flash]');if(flash){render();return}
     let azkar=e.target.closest('[data-azkar-count]');if(azkar){const progress=azkarProgress(),key=azkar.dataset.azkarCount,max=Number(azkar.dataset.azkarMax)||1;progress[key]=Math.min(max,(Number(progress[key])||0)+1);try{if(navigator.vibrate)navigator.vibrate(35)}catch{}saveAzkarProgress(progress);render();return}
     let azkarReset=e.target.closest('[data-azkar-reset]');if(azkarReset){const progress=azkarProgress();delete progress[azkarReset.dataset.azkarReset];saveAzkarProgress(progress);render();return}
@@ -1692,8 +1692,8 @@ button:active{transform:translateY(1px) scale(.985)}
    Manifest example: {"version":"1.0.1","apkUrl":"https://.../mahla.apk","releaseNotes":"..."}
 */
 (() => {
-  const CURRENT_VERSION = ''; // Set to this installed APK's actual version.
-  const MANIFEST_URL = '';    // Set to the hosted update-manifest JSON URL.
+  const CURRENT_VERSION = '25.0.0'; // Baseline installed client release.
+  const MANIFEST_URL = 'https://mahla-pwa-client.vercel.app/update-manifest.json'; // Hosted release manifest on the existing Vercel alias.
   const banner = document.getElementById('mahla-update-banner');
   const message = document.getElementById('mahla-update-message');
   const status = document.getElementById('mahla-update-status');

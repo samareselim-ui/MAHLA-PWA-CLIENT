@@ -3197,7 +3197,7 @@ document.addEventListener('click',function(e){
 </script>
 <script id="mahla-sw-register-v1">
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('/mahla-sw.js',{scope:'/'}).then(reg=>{
+  window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(reg=>{
     window.__mahlaServiceWorkerRegistration=reg;
   }).catch(err=>console.warn('Mahla service worker registration failed',err)));
 }
@@ -5009,103 +5009,187 @@ html[data-mahla-language="en"] #view .mahla-foundation-journey-header>strong{
 /* Public release reader: clients can read published release metadata only. */
 (function(){
   'use strict';
-  const SUPABASE_URL='https://gnsyjejhsavjxcrmiupn.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6qPla-KnTV2uujGW-UQ0TQ_ROXW68xq';
-  // Update this value whenever a new client build is prepared and deployed.
-  const CURRENT_CLIENT_VERSION='1.3.1';
-  window.MAHLA_CLIENT_BUILD_VERSION=CURRENT_CLIENT_VERSION;
-  let client=null, latestRelease=null, updateAvailable=false, checking=false;
+  // This is the version of the PWA that contains the static-manifest checker.
+  // Increase it whenever a new PWA build is prepared.
+  const CURRENT_CLIENT_VERSION = '1.3.2';
+  const MANIFEST_PATH = '/update-manifest.json';
+  let latestRelease = null;
+  let updateAvailable = false;
+  let checking = false;
 
   function language(){
-    try{return JSON.parse(localStorage.getItem('mahla-client-preferences-v1')||'{}').language==='en'?'en':'ar';}
-    catch(_){return document.documentElement.dataset.mahlaLanguage==='en'?'en':'ar';}
+    try { return JSON.parse(localStorage.getItem('mahla-client-preferences-v1') || '{}').language === 'en' ? 'en' : 'ar'; }
+    catch (_) { return document.documentElement.dataset.mahlaLanguage === 'en' ? 'en' : 'ar'; }
   }
-  function compareVersions(left,right){
-    const a=String(left||'').split(/[+-]/)[0].split('.').map(v=>parseInt(v,10)||0);
-    const b=String(right||'').split(/[+-]/)[0].split('.').map(v=>parseInt(v,10)||0);
-    for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d!==0)return d;}
+  function compareVersions(left, right){
+    const parse = value => String(value || '').split(/[+-]/)[0].split('.').map(part => parseInt(part, 10) || 0);
+    const a = parse(left), b = parse(right);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const diff = (a[i] || 0) - (b[i] || 0);
+      if (diff) return diff;
+    }
     return 0;
   }
-  function elements(){return {
-    card:document.getElementById('mahla-account-release-card'),
-    title:document.getElementById('mahla-account-release-title'),
-    message:document.getElementById('mahla-account-release-message'),
-    button:document.getElementById('mahla-account-release-check'),
-    status:document.getElementById('mahla-account-release-status')
-  };}
-  function setCopy(state,release){
-    const el=elements();if(!el.card||!el.title||!el.message||!el.button||!el.status)return;
-    const en=language()==='en';
-    if(state==='available'){
-      el.title.textContent=en?'New update':'تحديث جديد';
-      el.message.textContent=release.release_notes || (en?'A newer version of Mahla is ready. Open the PWA to update.':'يتوفر إصدار أحدث من مهلة. افتحي صفحة التطبيق لتحديثه.');
-      el.button.textContent=en?'Open update':'فتح التحديث';
-      el.status.textContent=(en?'Available version: ':'الإصدار المتاح: ')+release.version;
-      el.button.disabled=false;
-    }else if(state==='none'){
-      el.title.textContent=en?'Mahla updates':'تحديثات مهلة';
-      el.message.textContent=en?'No new update has been published yet. Check again later.':'لا يوجد تحديث جديد منشور حاليًا. يمكنكِ التحقق مرة أخرى لاحقًا.';
-      el.button.textContent=en?'Check again':'التحقق مرة أخرى';
-      el.status.textContent=(en?'Installed version baseline: ':'الإصدار الأساسي المثبت: ')+CURRENT_CLIENT_VERSION;
-      el.button.disabled=false;
-    }else if(state==='current'){
-      el.title.textContent=en?'Mahla updates':'تحديثات مهلة';
-      el.message.textContent=en?'You are using the latest published version.':'أنتِ تستخدمين أحدث إصدار منشور من مهلة.';
-      el.button.textContent=en?'Check again':'التحقق مرة أخرى';
-      el.status.textContent=(en?'Current version: ':'الإصدار الحالي: ')+CURRENT_CLIENT_VERSION;
-      el.button.disabled=false;
-    }else if(state==='checking'){
-      el.title.textContent=en?'Mahla updates':'تحديثات مهلة';
-      el.message.textContent=en?'Checking for a newer version…':'جارٍ التحقق من وجود إصدار أحدث…';
-      el.button.textContent=en?'Checking…':'جارٍ التحقق…';
-      el.status.textContent='';
-      el.button.disabled=true;
-    }else{
-      el.title.textContent=en?'Mahla updates':'تحديثات مهلة';
-      el.message.textContent=en?'Could not check for updates. Check your connection and try again.':'تعذر التحقق من التحديثات. تأكدي من الاتصال بالإنترنت ثم حاولي مرة أخرى.';
-      el.button.textContent=en?'Try again':'إعادة المحاولة';
-      el.status.textContent='';
-      el.button.disabled=false;
+  function elements(){
+    return {
+      card: document.getElementById('mahla-account-release-card'),
+      title: document.getElementById('mahla-account-release-title'),
+      message: document.getElementById('mahla-account-release-message'),
+      button: document.getElementById('mahla-account-release-check'),
+      status: document.getElementById('mahla-account-release-status')
+    };
+  }
+  function setCopy(state, release){
+    const el = elements();
+    if (!el.card || !el.title || !el.message || !el.button || !el.status) return;
+    const en = language() === 'en';
+    if (state === 'available') {
+      el.title.textContent = en ? 'New update' : 'تحديث جديد';
+      el.message.textContent = release.release_notes || (en ? 'A newer version of Mahla is ready.' : 'يتوفر إصدار أحدث من مهلة.');
+      el.button.textContent = en ? 'Open update' : 'فتح التحديث';
+      el.status.textContent = (en ? 'Available version: ' : 'الإصدار المتاح: ') + release.version;
+      el.button.disabled = false;
+    } else if (state === 'current') {
+      el.title.textContent = en ? 'Mahla updates' : 'تحديثات مهلة';
+      el.message.textContent = en ? 'You are using the latest version.' : 'أنتِ تستخدمين أحدث إصدار من مهلة.';
+      el.button.textContent = en ? 'Check again' : 'التحقق مرة أخرى';
+      el.status.textContent = (en ? 'Current version: ' : 'الإصدار الحالي: ') + CURRENT_CLIENT_VERSION;
+      el.button.disabled = false;
+    } else if (state === 'checking') {
+      el.title.textContent = en ? 'Mahla updates' : 'تحديثات مهلة';
+      el.message.textContent = en ? 'Checking for a newer version…' : 'جارٍ التحقق من وجود إصدار أحدث…';
+      el.button.textContent = en ? 'Checking…' : 'جارٍ التحقق…';
+      el.status.textContent = '';
+      el.button.disabled = true;
+    } else if (state === 'error') {
+      el.title.textContent = en ? 'Mahla updates' : 'تحديثات مهلة';
+      el.message.textContent = en ? 'Could not check for updates. Check your connection and try again.' : 'تعذر التحقق من التحديثات. تأكدي من الاتصال بالإنترنت ثم حاولي مرة أخرى.';
+      el.button.textContent = en ? 'Try again' : 'إعادة المحاولة';
+      el.status.textContent = '';
+      el.button.disabled = false;
     }
+  }
+  function safeUpdateUrl(release){
+    const target = new URL(release.pwa_url || '/preview.html', window.location.origin);
+    if (target.origin !== window.location.origin || target.protocol !== 'https:') throw new Error('Invalid PWA update URL');
+    target.searchParams.set('mahla_update', String(release.version));
+    return target.toString();
+  }
+  function dismissKey(version){ return 'mahla-dismissed-update-' + String(version); }
+  function showGlobalBanner(release){
+    if (!release || sessionStorage.getItem(dismissKey(release.version)) === '1') return;
+    let banner = document.getElementById('mahla-global-update-banner');
+    if (!banner) {
+      const style = document.createElement('style');
+      style.id = 'mahla-global-update-banner-style';
+      style.textContent = `
+        #mahla-global-update-banner{position:fixed;z-index:2147483000;inset:auto 12px 14px 12px;max-width:620px;margin-inline:auto;padding:16px;border:1px solid rgba(160,133,201,.8);border-radius:18px;background:rgba(255,255,255,.97);color:#49365f;box-shadow:0 12px 36px rgba(46,32,65,.22);backdrop-filter:blur(12px);font-family:inherit;direction:rtl}
+        #mahla-global-update-banner .mahla-update-title{font-weight:800;font-size:16px;margin:0 0 5px}
+        #mahla-global-update-banner .mahla-update-note{font-size:13px;line-height:1.7;margin:0 0 12px;white-space:pre-wrap}
+        #mahla-global-update-banner .mahla-update-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        #mahla-global-update-banner button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+        #mahla-global-update-banner .mahla-update-open{background:#a085c9;color:#fff}
+        #mahla-global-update-banner .mahla-update-later{background:#f1edf5;color:#59456f}
+        #mahla-global-update-banner[dir=ltr]{direction:ltr}
+        @media(prefers-color-scheme:dark){#mahla-global-update-banner{background:rgba(37,31,45,.97);color:#f5efff;border-color:#8e74b7}#mahla-global-update-banner .mahla-update-later{background:#51465f;color:#fff}}
+      `;
+      document.head.appendChild(style);
+      banner = document.createElement('section');
+      banner.id = 'mahla-global-update-banner';
+      banner.setAttribute('role', 'alert');
+      banner.setAttribute('aria-live', 'polite');
+      document.body.appendChild(banner);
+    }
+    const en = language() === 'en';
+    banner.dir = en ? 'ltr' : 'rtl';
+    banner.replaceChildren();
+    const title = document.createElement('h2');
+    title.className = 'mahla-update-title';
+    title.textContent = en ? '🌸 A new Mahla update is available' : '🌸 فيه تحديث جديد لمهلة';
+    const note = document.createElement('p');
+    note.className = 'mahla-update-note';
+    note.textContent = release.release_notes || (en ? 'Open the latest version now.' : 'افتحي الإصدار الجديد من مهلة.');
+    const actions = document.createElement('div');
+    actions.className = 'mahla-update-actions';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'mahla-update-open';
+    open.dataset.mahlaUpdateAction = 'open';
+    open.textContent = en ? 'Update now' : 'فتح التحديث';
+    const later = document.createElement('button');
+    later.type = 'button';
+    later.className = 'mahla-update-later';
+    later.dataset.mahlaUpdateAction = 'later';
+    later.textContent = en ? 'Later' : 'لاحقًا';
+    actions.append(open, later);
+    banner.append(title, note, actions);
+  }
+  function openUpdate(){
+    if (!updateAvailable || !latestRelease) return;
+    try { window.location.assign(safeUpdateUrl(latestRelease)); }
+    catch (error) { console.warn('Mahla update URL rejected:', error); setCopy('error'); }
   }
   async function refresh(){
-    const el=elements();if(!el.card)return;
-    if(checking)return;
-    checking=true;setCopy('checking');
-    try{
-      if(!window.supabase?.createClient)throw new Error('Supabase SDK unavailable');
-      if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-      const {data,error}=await client.from('mahla_app_releases_public')
-        .select('version,pwa_url,release_notes,is_published,published_at')
-        .eq('id','client').eq('is_published',true).maybeSingle();
-      if(error)throw error;
-      latestRelease=data||null;
-      updateAvailable=!!(data?.version&&data?.pwa_url&&compareVersions(data.version,CURRENT_CLIENT_VERSION)>0);
-      setCopy(updateAvailable?'available':(data?'current':'none'),data||{});
-    }catch(error){
-      latestRelease=null;updateAvailable=false;
-      console.warn('Mahla release check failed:',error?.message||error);
+    if (checking) return;
+    checking = true;
+    setCopy('checking');
+    try {
+      const manifestUrl = new URL(MANIFEST_PATH, window.location.origin);
+      manifestUrl.searchParams.set('_', String(Date.now()));
+      const response = await fetch(manifestUrl.toString(), {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!response.ok) throw new Error('Update manifest request failed: ' + response.status);
+      const data = await response.json();
+      if (!data || !data.version || data.is_published === false) throw new Error('Invalid or unpublished update manifest');
+      const release = {
+        version: String(data.version),
+        pwa_url: String(data.pwa_url || '/preview.html'),
+        release_notes: String(data.release_notes || '')
+      };
+      // Validate the target before displaying a button that can navigate to it.
+      safeUpdateUrl(release);
+      latestRelease = release;
+      updateAvailable = compareVersions(release.version, CURRENT_CLIENT_VERSION) > 0;
+      setCopy(updateAvailable ? 'available' : 'current', release);
+      if (updateAvailable) showGlobalBanner(release);
+      else document.getElementById('mahla-global-update-banner')?.remove();
+    } catch (error) {
+      console.warn('Mahla release check failed:', error?.message || error);
+      updateAvailable = false;
+      latestRelease = null;
       setCopy('error');
-    }finally{checking=false;}
+    } finally {
+      checking = false;
+    }
   }
-  window.refreshMahlaClientReleaseCard=refresh;
-  document.addEventListener('click',function(event){
-    const button=event.target?.closest?.('#mahla-account-release-check');
-    if(!button)return;
-    event.preventDefault();
-    if(updateAvailable&&latestRelease?.pwa_url){
-      try{
-        const target=new URL(latestRelease.pwa_url);
-        if(target.protocol!=='https:')throw new Error('Invalid update URL');
-        target.searchParams.set('mahla_update',String(latestRelease.version));
-        window.location.assign(target.toString());
-      }catch(_){setCopy('error');}
+
+  window.refreshMahlaClientReleaseCard = refresh;
+  document.addEventListener('click', function(event){
+    const globalAction = event.target?.closest?.('[data-mahla-update-action]');
+    if (globalAction) {
+      event.preventDefault();
+      if (globalAction.dataset.mahlaUpdateAction === 'open') openUpdate();
+      if (globalAction.dataset.mahlaUpdateAction === 'later' && latestRelease) {
+        sessionStorage.setItem(dismissKey(latestRelease.version), '1');
+        document.getElementById('mahla-global-update-banner')?.remove();
+      }
       return;
     }
-    refresh();
+    const accountButton = event.target?.closest?.('#mahla-account-release-check');
+    if (!accountButton) return;
+    event.preventDefault();
+    if (updateAvailable) openUpdate();
+    else refresh();
   });
-  window.addEventListener('online',()=>{if(elements().card)refresh();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&elements().card)refresh();});
+  window.addEventListener('online', refresh);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  window.addEventListener('pageshow', refresh);
+  // Check on every app launch, not only after the customer opens Account.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(refresh, 500), { once: true });
+  else setTimeout(refresh, 500);
 })();
 </script>
 

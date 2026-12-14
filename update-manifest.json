@@ -1,0 +1,7 @@
+{
+  "version": "1.3.2",
+  "is_published": true,
+  "pwa_url": "/preview.html",
+  "apk_url": "/MAHLA-CLIENT-V25.apk",
+  "release_notes": "تم تفعيل فحص تحديثات مهلة تلقائيًا عند فتح التطبيق. افتحي التحديث لتشغيل أحدث نسخة."
+}
